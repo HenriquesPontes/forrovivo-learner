@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      ...["/", "/create-account", "/reauthenticate"].map(source => ({
+      ...["/", "/create-account", "/reauthenticate", "/connect/sign-in"].map(source => ({
         source,
         headers: [
           { key: "Referrer-Policy", value: process.env.NODE_ENV === "development" ? "no-referrer-when-downgrade" : "strict-origin-when-cross-origin" },
