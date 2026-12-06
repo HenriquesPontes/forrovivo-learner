@@ -39,8 +39,26 @@ async function handle(request) {
     return reply({ status: 'ok' });
   }
   if (path === '/_test/fail-writes') { failWrites = (await request.json()).enabled === true; return reply({ status: 'ok' }); }
+  if (path.includes('/catalog/manifest.json')) {
+    const catalogOrigin = new URL(request.url).origin;
+    return reply({
+      formatVersion: 1,
+      datasets: {
+        'forro/santome_lessons': {
+          id: 'santome_lessons',
+          fileName: 'learning_path.json',
+          url: `${catalogOrigin}/app/v1/catalog/forro/learning_path.json`,
+        },
+      },
+    });
+  }
   if (path.includes('/catalog/forro/learning_path.json')) return reply(catalog);
-  if (path.includes('/catalog/health')) return reply({ status: 'ok' });
+  if (path.includes('/catalog/health')) return reply({ status: 'ok', surface: 'remote-catalog' });
+  if (path.includes('/account/health')) return reply({ status: 'ok', surface: 'learner-account', d1: 'ok' });
+  if (path.includes('/progress/health')) return reply({ status: 'ok', surface: 'learner-progress', d1: 'ok' });
+  if (path === '/app/v1/config' || path === '/app/v1/config/features') {
+    return reply({ status: 'ok', schemaVersion: 1, flags: {}, product: { general: { appName: 'Forro Vivo' } } });
+  }
   if (path === '/app/v1/progress' && request.method === 'PUT' && failWrites) return error('PROGRESS_PAUSED', 503);
   if (platform) {
     const response = await platform.request(new URL(request.url).pathname + new URL(request.url).search, {

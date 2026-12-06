@@ -24,6 +24,18 @@ beforeEach(async () => {
   fetcher = vi.fn<typeof fetch>(async (input, options) => {
     const url = String(input);
     if (url.endsWith("/account")) return Response.json({ status: "ok", account });
+    if (url.endsWith("/manifest.json")) {
+      return Response.json({
+        formatVersion: 1,
+        datasets: {
+          "forro/santome_lessons": {
+            id: "santome_lessons",
+            fileName: "learning_path.json",
+            url: "https://api.example.test/app/v1/catalog/forro/learning_path.json",
+          },
+        },
+      });
+    }
     if (url.endsWith("learning_path.json")) return Response.json({ entries });
     if (url.includes("/progress?") && options?.method !== "PUT") return cloud ? Response.json(cloud) : Response.json({ status: "error", code: "PROGRESS_NOT_FOUND" }, { status: 404 });
     if (url.endsWith("/progress") && options?.method === "PUT") {
@@ -117,9 +129,35 @@ it("preserves the complete native payload and records current web activity", asy
 });
 
 it("health probes honor the configured backend and reject a degraded HTTP 200", async () => {
-  fetcher.mockImplementation(async input => Response.json(String(input).includes("/account/") ? { status: "ok", d1: "error" } : { status: "ok" }));
+  fetcher.mockImplementation(async input => {
+    const url = String(input);
+    if (url.includes("/account/")) return Response.json({ status: "ok", d1: "error" });
+    if (url.includes("/progress/")) return Response.json({ status: "ok", d1: "ok" });
+    return Response.json({ status: "ok" });
+  });
   const health = await getLearningHealth();
   expect(health.ok).toBe(false);
   expect(health.host).toBe("learn.example.test");
-  expect(fetcher.mock.calls.every(call => String(call[0]).startsWith("https://api.example.test/"))).toBe(true);
+  expect(health.probes.catalog.ok).toBe(true);
+  expect(health.probes.account.ok).toBe(false);
+  expect(health.probes.progress.ok).toBe(true);
+  expect(health.probes.config.ok).toBe(true);
+  expect(fetcher.mock.calls.map(call => String(call[0])).sort()).toEqual([
+    "https://api.example.test/app/v1/account/health",
+    "https://api.example.test/app/v1/catalog/health",
+    "https://api.example.test/app/v1/config",
+    "https://api.example.test/app/v1/progress/health",
+  ]);
+});
+
+it("requires healthy catalog, account, progress and config for Platform readiness", async () => {
+  fetcher.mockImplementation(async input => {
+    const url = String(input);
+    if (url.includes("/account/") || url.includes("/progress/")) return Response.json({ status: "ok", d1: "ok" });
+    return Response.json({ status: "ok" });
+  });
+  const health = await getLearningHealth();
+  expect(health.ok).toBe(true);
+  expect(health.probes.progress.ok).toBe(true);
+  expect(health.probes.config.ok).toBe(true);
 });

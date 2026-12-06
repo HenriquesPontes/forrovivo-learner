@@ -5,11 +5,13 @@ export const APP_STORE_URL = "https://apps.apple.com/app/id6751409176";
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.telanon.forrovivo";
 
-/** Learning catalog API (Cloudflare Worker). */
+/** Learning Platform API (Cloudflare Worker). Prefer apiOrigin() at runtime. */
 export const API_ORIGIN = "https://api.forrovivo.com";
 
 export const CATALOG_HEALTH_URL = `${API_ORIGIN}/app/v1/catalog/health`;
 export const ACCOUNT_HEALTH_URL = `${API_ORIGIN}/app/v1/account/health`;
+export const PROGRESS_HEALTH_URL = `${API_ORIGIN}/app/v1/progress/health`;
+export const PRODUCT_CONFIG_URL = `${API_ORIGIN}/app/v1/config`;
 
 export const SITE_URL = "https://forrovivo.com";
 export const LEARN_ORIGIN = "https://learn.forrovivo.com";
