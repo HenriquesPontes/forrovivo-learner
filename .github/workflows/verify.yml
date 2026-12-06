@@ -31,7 +31,6 @@ jobs:
         run: npm run build
         env:
           LEARN_ORIGIN: http://127.0.0.1:3000
-          API_ORIGIN: https://api-staging.forrovivo.com
           NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID: ""
           NEXT_PUBLIC_APPLE_WEB_CLIENT_ID: ""
       - name: Install WebKit

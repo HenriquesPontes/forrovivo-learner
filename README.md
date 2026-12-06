@@ -50,7 +50,7 @@ Set `API_ORIGIN` to the intended backend and `LEARN_ORIGIN` to the canonical por
 
 | Variable | Requirement |
 | --- | --- |
-| `API_ORIGIN` | Defaults to `https://api.forrovivo.com`; use the staging API for staging acceptance |
+| `API_ORIGIN` | Defaults to `https://api.forrovivo.com`. Browser tests use a local fixture. |
 | `LEARN_ORIGIN` | Canonical reset-link origin; defaults to `https://learn.forrovivo.com` |
 | `LEARNER_WEB_SERVICE_KEY` | Required for issuing signed web sessions and trusted recovery requests; must match the Worker secret |
 | `RESEND_API_KEY` | No longer used by Learner; password registration and recovery are retired |
